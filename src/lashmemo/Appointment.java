@@ -81,12 +81,15 @@ public class Appointment implements Saveable {
 
     /**
      * Converts this appointment into a line for the save file.
+     * The service adds its own fields at the end (polymorphism).
      *
-     * @return a line of text for the save file
+     * @return "VISIT|date|minutes|notes|service fields"
      */
     @Override
     public String toFileString() {
-        // TODO (later, LO8): decide the save file format once we cover file I/O.
-        return "";
+        return "VISIT" + SEPARATOR + Saveable.clean(date)
+                + SEPARATOR + durationMinutes
+                + SEPARATOR + Saveable.clean(visitNotes)
+                + SEPARATOR + service.toFileString();
     }
 }

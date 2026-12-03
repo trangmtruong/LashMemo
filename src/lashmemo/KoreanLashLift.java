@@ -95,4 +95,21 @@ public class KoreanLashLift extends Service {
         }
         return details;
     }
+
+    /**
+     * Converts this lift into save-file fields.
+     *
+     * @return "LIFT|tint|price|NOADDON" or "LIFT|tint|price|ADDON|add-on price|lash map"
+     */
+    @Override
+    public String toFileString() {
+        String result = "LIFT" + SEPARATOR + Saveable.clean(tint) + SEPARATOR + flatPrice;
+        if (lightExtensions) {
+            result += SEPARATOR + "ADDON" + SEPARATOR + addOnPrice
+                    + SEPARATOR + lashMap.toFileString();
+        } else {
+            result += SEPARATOR + "NOADDON";
+        }
+        return result;
+    }
 }

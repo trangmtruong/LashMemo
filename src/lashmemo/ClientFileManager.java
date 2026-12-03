@@ -1,0 +1,156 @@
+package lashmemo;
+
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+
+/**
+ * Saves the client book to a text file and loads it back.
+ *
+ * File format: one CLIENT line per client, followed by one VISIT line
+ * for each of that client's visits. Fields are separated by "|".
+ *
+ * @author Mia Truong
+ */
+public class ClientFileManager {
+
+    /**
+     * Saves every client and visit to a text file.
+     * The file is closed automatically by try-with-resources.
+     *
+     * @param book the client book to save
+     * @param path where to save the file
+     * @throws IOException if the file can't be written
+     */
+    public void save(ClientBook book, String path) throws IOException {
+        try (BufferedWriter out = new BufferedWriter(new FileWriter(path))) {
+            for (Client client : book.getClients()) {
+                out.write(client.toFileString());
+                out.newLine();
+                for (Appointment visit : client.getVisits()) {
+                    out.write(visit.toFileString());
+                    out.newLine();
+                }
+            }
+        }
+    }
+
+    /**
+     * Loads a client book from a text file.
+     * The file is closed automatically by try-with-resources.
+     *
+     * @param path the file to load
+     * @return a client book with every client and visit from the file
+     * @throws IOException if the file is missing or a line is damaged
+     */
+    public ClientBook load(String path) throws IOException {
+        ClientBook book = new ClientBook();
+        Client currentClient = null;
+        int lineNumber = 0;
+
+        try (BufferedReader in = new BufferedReader(new FileReader(path))) {
+            String line;
+            while ((line = in.readLine()) != null) {
+                lineNumber++;
+                if (line.isBlank()) {
+                    continue;
+                }
+                // -1 keeps empty fields, like a client with no notes
+                String[] parts = line.split("\\|", -1);
+                try {
+                    if (parts[0].equals("CLIENT")) {
+                        currentClient = new Client(parts[1], parts[2], parts[3], parts[4]);
+                        book.addClient(currentClient);
+                    } else if (parts[0].equals("VISIT")) {
+                        if (currentClient == null) {
+                            throw new IOException("Line " + lineNumber + " is a visit with no client above it.");
+                        }
+                        currentClient.addVisit(readVisit(parts, lineNumber));
+                    } else {
+                        throw new IOException("Line " + lineNumber + " is not a client or a visit.");
+                    }
+                } catch (ArrayIndexOutOfBoundsException | NumberFormatException e) {
+                    // Missing fields or a number that isn't a number
+                    throw new IOException("Line " + lineNumber + " of the save file is damaged.", e);
+                }
+            }
+        }
+        return book;
+    }
+
+    /**
+     * Builds an appointment from the fields of a VISIT line.
+     *
+     * @param parts      the fields of the line
+     * @param lineNumber line number, for error messages
+     * @return the appointment
+     * @throws IOException if the service type is unknown
+     */
+    private Appointment readVisit(String[] parts, int lineNumber) throws IOException {
+        String date = parts[1];
+        int durationMinutes = Integer.parseInt(parts[2]);
+        String visitNotes = parts[3];
+        Service service = readService(parts, 4, lineNumber);
+        return new Appointment(date, service, durationMinutes, visitNotes);
+    }
+
+    /**
+     * Builds the right kind of service from its save-file fields.
+     *
+     * @param parts      the fields of the line
+     * @param start      where the service fields start
+     * @param lineNumber line number, for error messages
+     * @return the service
+     * @throws IOException if the service type is unknown
+     */
+    private Service readService(String[] parts, int start, int lineNumber) throws IOException {
+        String type = parts[start];
+        switch (type) {
+            case "FULLSET":
+                return new FullSet(parts[start + 1],
+                        readLashMap(parts, start + 3),
+                        Double.parseDouble(parts[start + 2]));
+            case "FILL":
+                return new Fill(parts[start + 1],
+                        readLashMap(parts, start + 5),
+                        Integer.parseInt(parts[start + 2]),
+                        Double.parseDouble(parts[start + 3]),
+                        Double.parseDouble(parts[start + 4]));
+            case "LIFT":
+                String tint = parts[start + 1];
+                double flatPrice = Double.parseDouble(parts[start + 2]);
+                if (parts[start + 3].equals("ADDON")) {
+                    return new KoreanLashLift(tint, flatPrice,
+                            Double.parseDouble(parts[start + 4]),
+                            readLashMap(parts, start + 5));
+                }
+                return new KoreanLashLift(tint, flatPrice);
+            default:
+                throw new IOException("Line " + lineNumber + " has an unknown service: " + type);
+        }
+    }
+
+    /**
+     * Builds a lash map from its save-file fields: shape, style, then
+     * min, max, and diameter for each of the 3 layers ("-" means empty).
+     *
+     * @param parts the fields of the line
+     * @param start where the lash map fields start
+     * @return the lash map
+     */
+    private LashMap readLashMap(String[] parts, int start) {
+        LashMap map = new LashMap(parts[start], parts[start + 1]);
+        for (int layer = 0; layer < 3; layer++) {
+            int field = start + 2 + layer * 3;
+            if (!parts[field].equals("-")) {
+                map.setLayer(layer, new LashLayer(
+                        Integer.parseInt(parts[field]),
+                        Integer.parseInt(parts[field + 1]),
+                        Double.parseDouble(parts[field + 2])));
+            }
+        }
+        return map;
+    }
+}

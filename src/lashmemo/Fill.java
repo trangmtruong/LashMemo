@@ -65,4 +65,18 @@ public class Fill extends ExtensionService {
     public String getDetails() {
         return super.getDetails() + "\nWeeks since last visit: " + weeksSinceLastVisit;
     }
+
+    /**
+     * Converts this fill into save-file fields.
+     *
+     * @return "FILL|color|weeks|2-week price|3-week price|lash map"
+     */
+    @Override
+    public String toFileString() {
+        return "FILL" + SEPARATOR + Saveable.clean(getColor())
+                + SEPARATOR + weeksSinceLastVisit
+                + SEPARATOR + twoWeekPrice
+                + SEPARATOR + threeWeekPrice
+                + SEPARATOR + getLashMap().toFileString();
+    }
 }

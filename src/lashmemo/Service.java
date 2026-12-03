@@ -4,9 +4,11 @@ package lashmemo;
  * A lash service done at an appointment. Abstract because every service
  * is a specific kind (lash lift, full set, or fill).
  *
+ * Implements: Saveable (each kind of service writes its own save line).
+ *
  * @author Mia Truong
  */
-public abstract class Service {
+public abstract class Service implements Saveable {
 
     /** Display name of the service, like "Full Set". */
     private String name;

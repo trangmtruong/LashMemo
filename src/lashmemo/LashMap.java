@@ -4,10 +4,11 @@ package lashmemo;
  * A lash map: the overall shape and style of a set, plus its three layers.
  *
  * Aggregation: LashMap HAS-MANY LashLayers (exactly 3: top, middle, bottom).
+ * Implements: Saveable.
  *
  * @author Mia Truong
  */
-public class LashMap {
+public class LashMap implements Saveable {
 
     /** Position of the top layer in the layers array. */
     public static final int TOP = 0;
@@ -84,6 +85,28 @@ public class LashMap {
         for (int i = 0; i < layers.length; i++) {
             if (layers[i] != null) {
                 result += "\n" + LAYER_NAMES[i] + ": " + layers[i];
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Converts the map into save-file fields: shape, style, then
+     * min length, max length, and diameter for each layer.
+     * An empty layer is saved as "-|-|-".
+     *
+     * @return the lash map as save-file fields
+     */
+    @Override
+    public String toFileString() {
+        String result = Saveable.clean(shape) + SEPARATOR + Saveable.clean(style);
+        for (LashLayer layer : layers) {
+            if (layer == null) {
+                result += SEPARATOR + "-" + SEPARATOR + "-" + SEPARATOR + "-";
+            } else {
+                result += SEPARATOR + layer.getMinLength()
+                        + SEPARATOR + layer.getMaxLength()
+                        + SEPARATOR + layer.getDiameter();
             }
         }
         return result;

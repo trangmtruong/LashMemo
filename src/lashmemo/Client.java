@@ -86,11 +86,13 @@ public class Client implements Saveable {
     /**
      * Converts this client into a line for the save file.
      *
-     * @return a line of text for the save file
+     * @return "CLIENT|name|phone|client notes|lash goals"
      */
     @Override
     public String toFileString() {
-        // TODO (later, LO8): decide the save file format once we cover file I/O.
-        return "";
+        return "CLIENT" + SEPARATOR + Saveable.clean(name)
+                + SEPARATOR + Saveable.clean(phone)
+                + SEPARATOR + Saveable.clean(clientNotes)
+                + SEPARATOR + Saveable.clean(lashGoals);
     }
 }

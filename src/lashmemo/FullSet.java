@@ -33,4 +33,16 @@ public class FullSet extends ExtensionService {
     public double calculatePrice() {
         return flatPrice;
     }
+
+    /**
+     * Converts this full set into save-file fields.
+     *
+     * @return "FULLSET|color|price|lash map"
+     */
+    @Override
+    public String toFileString() {
+        return "FULLSET" + SEPARATOR + Saveable.clean(getColor())
+                + SEPARATOR + flatPrice
+                + SEPARATOR + getLashMap().toFileString();
+    }
 }
