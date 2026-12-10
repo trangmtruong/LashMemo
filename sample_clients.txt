@@ -1,0 +1,8 @@
+CLIENT|Jessica Tran|(619) 555-0142|Sensitive to glue fumes|Fuller look by summer
+VISIT|09/16/2026|90|First lift, loved the result. Starting a new job next month, ask how it is going!|LIFT|Brown|85.0|ADDON|35.0|Open eye|Natural|9|11|0.07|8|10|0.05|-|-|-
+VISIT|10/14/2026|120|Leaving for a trip to Cancun next week.|FULLSET|Black|150.0|Cat eye|Wispy|11|15|0.07|9|12|0.05|7|10|0.15
+VISIT|10/28/2026|75|Ask how Cancun was! Lost a few on the left outer corner.|FILL|Black|2|65.0|80.0|Cat eye|Wispy|11|15|0.07|9|12|0.05|7|10|0.15
+CLIENT|Kayla Nguyen|(858) 555-0177|Watery eyes, use fan|Try anime style
+VISIT|11/02/2026|130|Getting married in June, wants a wedding set.|FULLSET|Black|150.0|Doll eye|Anime|12|14|0.07|10|12|0.05|8|9|0.1
+CLIENT|Sofia Ramirez|(619) 555-0123||Keep it natural
+VISIT|11/20/2026|60|Has a cat named Mango.|LIFT|None|85.0|NOADDON

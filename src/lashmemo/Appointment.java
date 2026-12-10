@@ -80,6 +80,16 @@ public class Appointment implements Saveable {
     }
 
     /**
+     * Short summary for the visit history list, like "10/28/2026  Fill  $65.00".
+     *
+     * @return one-line summary of the visit
+     */
+    @Override
+    public String toString() {
+        return date + "   " + service.getName() + "   $" + String.format("%.2f", getPrice());
+    }
+
+    /**
      * Converts this appointment into a line for the save file.
      * The service adds its own fields at the end (polymorphism).
      *

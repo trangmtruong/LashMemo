@@ -1,0 +1,371 @@
+package lashmemo;
+
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+
+/**
+ * Pop-up form for entering a new visit. Shows different boxes depending on
+ * the service: extensions get color and a lash map, fills also get weeks,
+ * and a lash lift gets a tint plus the lash map only if light extensions
+ * are added.
+ *
+ * Inheritance: VisitFormDialog IS-A JDialog.
+ *
+ * @author Mia Truong
+ */
+public class VisitFormDialog extends JDialog {
+
+    /** Version number required by Java for Swing subclasses. */
+    private static final long serialVersionUID = 1L;
+
+    /** Service choices shown in the drop-down. */
+    private static final String[] SERVICES = {"Full Set", "Fill", "Korean Lash Lift"};
+
+    /** Layer names, in the same order as the rows of layerFields. */
+    private static final String[] LAYER_NAMES = {"Top", "Middle", "Bottom"};
+
+    /** Column positions in layerFields. */
+    private static final int MIN = 0;
+    private static final int MAX = 1;
+    private static final int DIAMETER = 2;
+
+    /** The visit built from the form, or null if cancelled. */
+    private Appointment appointment;
+
+    private JComboBox<String> serviceBox;
+    private JTextField dateField;
+    private JTextField durationField;
+    private JTextArea notesArea;
+
+    private JPanel fillPanel;
+    private JTextField weeksField;
+
+    private JPanel colorPanel;
+    private JTextField colorField;
+
+    private JPanel liftPanel;
+    private JTextField tintField;
+    private JCheckBox addOnBox;
+
+    private JPanel lashMapPanel;
+    private JTextField shapeField;
+    private JTextField styleField;
+
+    /**
+     * Lash map boxes as a 2D array: one row per layer (top, middle, bottom),
+     * one column per value (min length, max length, diameter).
+     */
+    private JTextField[][] layerFields;
+
+    /**
+     * Builds the form.
+     *
+     * @param owner      the main window
+     * @param clientName the client this visit is for
+     */
+    public VisitFormDialog(LashMemoFrame owner, String clientName) {
+        super(owner, "New Visit for " + clientName, true); // true = waits until closed
+
+        JPanel form = new JPanel();
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
+        form.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        form.add(buildBasicsPanel());
+        form.add(buildFillPanel());
+        form.add(buildColorPanel());
+        form.add(buildLiftPanel());
+        form.add(buildLashMapPanel());
+        form.add(buildNotesPanel());
+
+        JButton saveButton = new JButton("Save Visit");
+        saveButton.addActionListener(new SaveVisitListener());
+        JButton cancelButton = new JButton("Cancel");
+        cancelButton.addActionListener(new CancelListener());
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        buttons.add(cancelButton);
+        buttons.add(saveButton);
+
+        setLayout(new BorderLayout());
+        add(form, BorderLayout.CENTER);
+        add(buttons, BorderLayout.SOUTH);
+
+        updateVisibleSections();
+        setLocationRelativeTo(owner);
+    }
+
+    /** @return the new visit, or null if the form was cancelled */
+    public Appointment getAppointment() {
+        return appointment;
+    }
+
+    /** @return service, date, and duration boxes */
+    private JPanel buildBasicsPanel() {
+        serviceBox = new JComboBox<String>(SERVICES);
+        serviceBox.addActionListener(new ServiceChoiceListener());
+        dateField = new JTextField(LocalDate.now().format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
+        durationField = new JTextField();
+
+        JPanel panel = new JPanel(new GridLayout(3, 2, 5, 5));
+        panel.setBorder(BorderFactory.createTitledBorder("Visit"));
+        panel.add(new JLabel("Service:"));
+        panel.add(serviceBox);
+        panel.add(new JLabel("Date (MM/DD/YYYY):"));
+        panel.add(dateField);
+        panel.add(new JLabel("Duration (minutes):"));
+        panel.add(durationField);
+        return panel;
+    }
+
+    /** @return weeks since last visit (fills only) */
+    private JPanel buildFillPanel() {
+        weeksField = new JTextField();
+        fillPanel = new JPanel(new GridLayout(1, 2, 5, 5));
+        fillPanel.setBorder(BorderFactory.createTitledBorder("Fill"));
+        fillPanel.add(new JLabel("Weeks since last visit:"));
+        fillPanel.add(weeksField);
+        return fillPanel;
+    }
+
+    /** @return lash color (full sets and fills) */
+    private JPanel buildColorPanel() {
+        colorField = new JTextField("Black");
+        colorPanel = new JPanel(new GridLayout(1, 2, 5, 5));
+        colorPanel.setBorder(BorderFactory.createTitledBorder("Extensions"));
+        colorPanel.add(new JLabel("Lash color:"));
+        colorPanel.add(colorField);
+        return colorPanel;
+    }
+
+    /** @return tint and the light extensions checkbox (lash lifts only) */
+    private JPanel buildLiftPanel() {
+        tintField = new JTextField("None");
+        addOnBox = new JCheckBox("Add light extensions (+$"
+                + String.format("%.0f", PriceMenu.LIGHT_EXTENSIONS_ADD_ON) + ")");
+        addOnBox.addActionListener(new AddOnListener());
+
+        liftPanel = new JPanel(new GridLayout(2, 2, 5, 5));
+        liftPanel.setBorder(BorderFactory.createTitledBorder("Korean Lash Lift"));
+        liftPanel.add(new JLabel("Tint (color or None):"));
+        liftPanel.add(tintField);
+        liftPanel.add(addOnBox);
+        liftPanel.add(new JLabel(""));
+        return liftPanel;
+    }
+
+    /** @return shape, style, and the 3 x 3 grid of layer boxes */
+    private JPanel buildLashMapPanel() {
+        shapeField = new JTextField();
+        styleField = new JTextField();
+        JPanel shapeStyle = new JPanel(new GridLayout(2, 2, 5, 5));
+        shapeStyle.add(new JLabel("Shape (like Cat eye):"));
+        shapeStyle.add(shapeField);
+        shapeStyle.add(new JLabel("Style (like Wispy):"));
+        shapeStyle.add(styleField);
+
+        layerFields = new JTextField[3][3];
+        JPanel grid = new JPanel(new GridLayout(4, 4, 5, 5));
+        grid.add(new JLabel("Layer"));
+        grid.add(new JLabel("Min mm"));
+        grid.add(new JLabel("Max mm"));
+        grid.add(new JLabel("Diameter"));
+        for (int row = 0; row < layerFields.length; row++) {
+            grid.add(new JLabel(LAYER_NAMES[row]));
+            for (int col = 0; col < layerFields[row].length; col++) {
+                layerFields[row][col] = new JTextField(4);
+                grid.add(layerFields[row][col]);
+            }
+        }
+
+        lashMapPanel = new JPanel(new BorderLayout(5, 5));
+        lashMapPanel.setBorder(BorderFactory.createTitledBorder(
+                "Lash map (leave a layer blank to skip it)"));
+        lashMapPanel.add(shapeStyle, BorderLayout.NORTH);
+        lashMapPanel.add(grid, BorderLayout.CENTER);
+        return lashMapPanel;
+    }
+
+    /** @return the visit notes box */
+    private JPanel buildNotesPanel() {
+        notesArea = new JTextArea(3, 30);
+        notesArea.setLineWrap(true);
+        notesArea.setWrapStyleWord(true);
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createTitledBorder("Visit notes"));
+        panel.add(new JScrollPane(notesArea), BorderLayout.CENTER);
+        return panel;
+    }
+
+    /** Shows only the boxes that fit the chosen service. */
+    private void updateVisibleSections() {
+        String service = (String) serviceBox.getSelectedItem();
+        boolean isFill = service.equals("Fill");
+        boolean isLift = service.equals("Korean Lash Lift");
+        boolean isExtension = !isLift;
+
+        fillPanel.setVisible(isFill);
+        colorPanel.setVisible(isExtension);
+        liftPanel.setVisible(isLift);
+        lashMapPanel.setVisible(isExtension || addOnBox.isSelected());
+        pack();
+    }
+
+    /**
+     * Builds the visit from the form.
+     *
+     * @return the new appointment
+     * @throws NumberFormatException    if a number box has letters in it
+     * @throws IllegalArgumentException if a value doesn't make sense
+     */
+    private Appointment buildAppointment() {
+        String date = dateField.getText().trim();
+        if (date.isEmpty()) {
+            throw new IllegalArgumentException("Please enter the date.");
+        }
+        int duration = readInt(durationField, "Duration");
+        if (duration <= 0) {
+            throw new IllegalArgumentException("Duration must be more than 0 minutes.");
+        }
+
+        Service service;
+        String choice = (String) serviceBox.getSelectedItem();
+        switch (choice) {
+            case "Full Set":
+                service = new FullSet(colorField.getText().trim(), buildLashMap(), PriceMenu.FULL_SET);
+                break;
+            case "Fill":
+                int weeks = readInt(weeksField, "Weeks since last visit");
+                if (weeks < 0) {
+                    throw new IllegalArgumentException("Weeks can't be negative.");
+                }
+                service = new Fill(colorField.getText().trim(), buildLashMap(), weeks,
+                        PriceMenu.FILL_TWO_WEEK, PriceMenu.FILL_THREE_WEEK);
+                break;
+            default: // Korean Lash Lift
+                String tint = tintField.getText().trim().isEmpty() ? "None" : tintField.getText().trim();
+                if (addOnBox.isSelected()) {
+                    service = new KoreanLashLift(tint, PriceMenu.LASH_LIFT,
+                            PriceMenu.LIGHT_EXTENSIONS_ADD_ON, buildLashMap());
+                } else {
+                    service = new KoreanLashLift(tint, PriceMenu.LASH_LIFT);
+                }
+        }
+        return new Appointment(date, service, duration, notesArea.getText().trim());
+    }
+
+    /**
+     * Builds the lash map from the shape, style, and layer boxes.
+     * A layer with all 3 boxes blank is skipped.
+     *
+     * @return the lash map
+     * @throws NumberFormatException    if a layer box has letters in it
+     * @throws IllegalArgumentException if a layer is half filled in or doesn't make sense
+     */
+    private LashMap buildLashMap() {
+        LashMap map = new LashMap(shapeField.getText().trim(), styleField.getText().trim());
+        for (int row = 0; row < layerFields.length; row++) {
+            String min = layerFields[row][MIN].getText().trim();
+            String max = layerFields[row][MAX].getText().trim();
+            String diameter = layerFields[row][DIAMETER].getText().trim();
+
+            if (min.isEmpty() && max.isEmpty() && diameter.isEmpty()) {
+                continue; // layer skipped
+            }
+            if (min.isEmpty() || max.isEmpty() || diameter.isEmpty()) {
+                throw new IllegalArgumentException("Fill in all 3 boxes for the "
+                        + LAYER_NAMES[row] + " layer, or leave all 3 blank.");
+            }
+            int minLength = Integer.parseInt(min);
+            int maxLength = Integer.parseInt(max);
+            double diameterMm = Double.parseDouble(diameter);
+            if (minLength <= 0 || diameterMm <= 0) {
+                throw new IllegalArgumentException("Lengths and diameter must be more than 0 ("
+                        + LAYER_NAMES[row] + " layer).");
+            }
+            if (minLength > maxLength) {
+                throw new IllegalArgumentException("Min length can't be longer than max length ("
+                        + LAYER_NAMES[row] + " layer).");
+            }
+            map.setLayer(row, new LashLayer(minLength, maxLength, diameterMm));
+        }
+        return map;
+    }
+
+    /**
+     * Reads a whole number from a box, with a clear message if it isn't one.
+     *
+     * @param field the box to read
+     * @param label the box's name, for the error message
+     * @return the number
+     * @throws IllegalArgumentException if the box is empty or not a whole number
+     */
+    private int readInt(JTextField field, String label) {
+        try {
+            return Integer.parseInt(field.getText().trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(label + " must be a whole number.");
+        }
+    }
+
+    /** Updates the form when a different service is chosen. */
+    private class ServiceChoiceListener implements ActionListener {
+        @Override
+        public void actionPerformed(ActionEvent event) {
+            updateVisibleSections();
+        }
+    }
+
+    /** Shows or hides the lash map when the add-on box is checked. */
+    private class AddOnListener implements ActionListener {
+        @Override
+        public void actionPerformed(ActionEvent event) {
+            updateVisibleSections();
+        }
+    }
+
+    /**
+     * Builds the visit and closes the form. If something is typed wrong,
+     * shows a pop-up and keeps the form open instead of crashing.
+     */
+    private class SaveVisitListener implements ActionListener {
+        @Override
+        public void actionPerformed(ActionEvent event) {
+            try {
+                appointment = buildAppointment();
+                dispose();
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(VisitFormDialog.this,
+                        "Lash lengths must be whole numbers and diameter must be a number, like 0.07.",
+                        "Check Your Numbers", JOptionPane.WARNING_MESSAGE);
+            } catch (IllegalArgumentException e) {
+                JOptionPane.showMessageDialog(VisitFormDialog.this, e.getMessage(),
+                        "Check the Form", JOptionPane.WARNING_MESSAGE);
+            }
+        }
+    }
+
+    /** Closes the form without saving. */
+    private class CancelListener implements ActionListener {
+        @Override
+        public void actionPerformed(ActionEvent event) {
+            appointment = null;
+            dispose();
+        }
+    }
+}
