@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: Fill.java
+ * Purpose: A lash extension fill.
+ * Date: December 2026
+ */
 package lashmemo;
 
 /**
@@ -35,7 +43,15 @@ public class Fill extends ExtensionService {
         this.threeWeekPrice = threeWeekPrice;
     }
 
-    /** @return weeks since last visit */
+    /**
+
+     * Returns weeks since last visit.
+
+     *
+
+     * @return weeks since last visit
+
+     */
     public int getWeeksSinceLastVisit() {
         return weeksSinceLastVisit;
     }
@@ -73,10 +89,8 @@ public class Fill extends ExtensionService {
      */
     @Override
     public String toFileString() {
-        return "FILL" + SEPARATOR + Saveable.clean(getColor())
-                + SEPARATOR + weeksSinceLastVisit
+        return buildFileString("FILL", weeksSinceLastVisit
                 + SEPARATOR + twoWeekPrice
-                + SEPARATOR + threeWeekPrice
-                + SEPARATOR + getLashMap().toFileString();
+                + SEPARATOR + threeWeekPrice);
     }
 }

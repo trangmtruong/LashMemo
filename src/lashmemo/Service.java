@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: Service.java
+ * Purpose: A lash service done at an appointment.
+ * Date: December 2026
+ */
 package lashmemo;
 
 /**
@@ -22,7 +30,15 @@ public abstract class Service implements Saveable {
         this.name = name;
     }
 
-    /** @return the service name */
+    /**
+
+     * Returns the service name.
+
+     *
+
+     * @return the service name
+
+     */
     public String getName() {
         return name;
     }
@@ -37,10 +53,13 @@ public abstract class Service implements Saveable {
 
     /**
      * Describes the details of this service for the visit screen.
-     * Each kind of service describes itself, so the GUI never has to
-     * check which kind it is.
+     * This version gives the line every service shares (its name).
+     * Each kind of service overrides it, calls super.getDetails(), and adds
+     * its own lines, so the GUI never has to check which kind it is.
      *
      * @return details as text
      */
-    public abstract String getDetails();
+    public String getDetails() {
+        return "Service: " + name;
+    }
 }

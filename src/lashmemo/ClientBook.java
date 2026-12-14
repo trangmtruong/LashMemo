@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: ClientBook.java
+ * Purpose: The lash artist's list of all clients.
+ * Date: December 2026
+ */
 package lashmemo;
 
 import java.util.ArrayList;
@@ -37,7 +45,15 @@ public class ClientBook {
         clients.remove(client);
     }
 
-    /** @return all clients */
+    /**
+
+     * Returns all clients.
+
+     *
+
+     * @return all clients
+
+     */
     public ArrayList<Client> getClients() {
         return clients;
     }
@@ -50,13 +66,36 @@ public class ClientBook {
      * @throws ClientNotFoundException if no client has that name
      */
     public Client findClient(String name) throws ClientNotFoundException {
+        Client client = lookUp(name);
+        if (client == null) {
+            throw new ClientNotFoundException(name);
+        }
+        return client;
+    }
+
+    /**
+     * Checks if a client with this exact name is already in the book.
+     *
+     * @param name the name to check (ignoring upper/lower case)
+     * @return true if a client has that name
+     */
+    public boolean hasClient(String name) {
+        return lookUp(name) != null;
+    }
+
+    /**
+     * Shared loop for findClient() and hasClient().
+     *
+     * @param name the name to look for (ignoring upper/lower case and extra spaces)
+     * @return the matching client, or null if there isn't one
+     */
+    private Client lookUp(String name) {
         for (Client client : clients) {
             if (client.getName().equalsIgnoreCase(name.trim())) {
                 return client;
             }
         }
-        // Went through every client with no match
-        throw new ClientNotFoundException(name);
+        return null;
     }
 
     /**

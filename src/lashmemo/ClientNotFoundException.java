@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: ClientNotFoundException.java
+ * Purpose: Thrown when a search for a client finds no match.
+ * Date: December 2026
+ */
 package lashmemo;
 
 /**

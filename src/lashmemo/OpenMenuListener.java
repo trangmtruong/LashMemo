@@ -1,7 +1,14 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: OpenMenuListener.java
+ * Purpose: Loads a client book from a text file when File > Open is clicked.
+ * Date: December 2026
+ */
 package lashmemo;
 
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.io.IOException;
 
 import javax.swing.JFileChooser;
@@ -10,14 +17,11 @@ import javax.swing.JOptionPane;
 /**
  * Loads a client book from a text file when File &gt; Open is clicked.
  *
- * OpenMenuListener IS an ActionListener (implements the interface).
+ * Inheritance: OpenMenuListener IS-A LashMemoListener (which IS an ActionListener).
  *
  * @author Mia Truong
  */
-public class OpenMenuListener implements ActionListener {
-
-    /** The main window. */
-    private LashMemoFrame frame;
+public class OpenMenuListener extends LashMemoListener {
 
     /**
      * Creates the listener.
@@ -25,7 +29,7 @@ public class OpenMenuListener implements ActionListener {
      * @param frame the main window
      */
     public OpenMenuListener(LashMemoFrame frame) {
-        this.frame = frame;
+        super(frame);
     }
 
     /**

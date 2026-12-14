@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: KoreanLashLift.java
+ * Purpose: A Korean lash lift (a perm for natural lashes), with an optional tint and optional light extensions add-on.
+ * Date: December 2026
+ */
 package lashmemo;
 
 /**
@@ -33,12 +41,7 @@ public class KoreanLashLift extends Service {
      * @param flatPrice base price in dollars
      */
     public KoreanLashLift(String tint, double flatPrice) {
-        super("Korean Lash Lift");
-        this.tint = tint;
-        this.flatPrice = flatPrice;
-        this.lightExtensions = false;
-        this.addOnPrice = 0;
-        this.lashMap = null;
+        this(tint, flatPrice, 0, null); // no add-on: no add-on price, no lash map
     }
 
     /**
@@ -47,23 +50,39 @@ public class KoreanLashLift extends Service {
      * @param tint       tint color, or "None"
      * @param flatPrice  base price in dollars
      * @param addOnPrice extra price for light extensions
-     * @param lashMap    lash map for the add-on
+     * @param lashMap    lash map for the add-on (null means no light extensions)
      */
     public KoreanLashLift(String tint, double flatPrice, double addOnPrice, LashMap lashMap) {
         super("Korean Lash Lift");
         this.tint = tint;
         this.flatPrice = flatPrice;
-        this.lightExtensions = true;
+        this.lightExtensions = (lashMap != null);
         this.addOnPrice = addOnPrice;
         this.lashMap = lashMap;
     }
 
-    /** @return the tint color, or "None" */
+    /**
+
+     * Returns the tint color, or "None".
+
+     *
+
+     * @return the tint color, or "None"
+
+     */
     public String getTint() {
         return tint;
     }
 
-    /** @return true if light extensions were added */
+    /**
+
+     * Returns true if light extensions were added.
+
+     *
+
+     * @return true if light extensions were added
+
+     */
     public boolean hasLightExtensions() {
         return lightExtensions;
     }
@@ -89,7 +108,7 @@ public class KoreanLashLift extends Service {
      */
     @Override
     public String getDetails() {
-        String details = "Service: " + getName() + "\nTint: " + tint;
+        String details = super.getDetails() + "\nTint: " + tint;
         if (lightExtensions) {
             details += "\nAdd-on: Light extensions\nLash map: " + lashMap;
         }

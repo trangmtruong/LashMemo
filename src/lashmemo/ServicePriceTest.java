@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: ServicePriceTest.java
+ * Purpose: Checks that every service calculates the right price.
+ * Date: December 2026
+ */
 package lashmemo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

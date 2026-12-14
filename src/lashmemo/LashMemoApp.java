@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: LashMemoApp.java
+ * Purpose: Starts the LashMemo app.
+ * Date: December 2026
+ */
 package lashmemo;
 
 import javax.swing.JOptionPane;
@@ -9,6 +17,10 @@ import javax.swing.SwingUtilities;
  * @author Mia Truong
  */
 public class LashMemoApp {
+
+    /** No objects needed: this class only holds main(). */
+    private LashMemoApp() {
+    }
 
     /**
      * Opens the main window. Also sets up a safety net so any unexpected

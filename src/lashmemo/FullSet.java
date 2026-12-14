@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: FullSet.java
+ * Purpose: A full set of lash extensions.
+ * Date: December 2026
+ */
 package lashmemo;
 
 /**
@@ -41,8 +49,6 @@ public class FullSet extends ExtensionService {
      */
     @Override
     public String toFileString() {
-        return "FULLSET" + SEPARATOR + Saveable.clean(getColor())
-                + SEPARATOR + flatPrice
-                + SEPARATOR + getLashMap().toFileString();
+        return buildFileString("FULLSET", String.valueOf(flatPrice));
     }
 }

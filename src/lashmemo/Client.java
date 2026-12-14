@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: Client.java
+ * Purpose: A lash client: contact info, client notes, lash goals, and visit history.
+ * Date: December 2026
+ */
 package lashmemo;
 
 import java.util.ArrayList;
@@ -52,32 +60,80 @@ public class Client implements Saveable {
         visits.add(appointment);
     }
 
-    /** @return the client's name */
+    /**
+
+     * Returns the client's name.
+
+     *
+
+     * @return the client's name
+
+     */
     public String getName() {
         return name;
     }
 
-    /** @return the client's phone number */
+    /**
+
+     * Returns the client's phone number.
+
+     *
+
+     * @return the client's phone number
+
+     */
     public String getPhone() {
         return phone;
     }
 
-    /** @return the client notes */
+    /**
+
+     * Returns the client notes.
+
+     *
+
+     * @return the client notes
+
+     */
     public String getClientNotes() {
         return clientNotes;
     }
 
-    /** @return the lash goals */
+    /**
+
+     * Returns the lash goals.
+
+     *
+
+     * @return the lash goals
+
+     */
     public String getLashGoals() {
         return lashGoals;
     }
 
-    /** @return the visit history */
+    /**
+
+     * Returns the visit history.
+
+     *
+
+     * @return the visit history
+
+     */
     public ArrayList<Appointment> getVisits() {
         return visits;
     }
 
-    /** @return the client's name, so lists show names */
+    /**
+
+     * Returns the client's name, so lists show names.
+
+     *
+
+     * @return the client's name, so lists show names
+
+     */
     @Override
     public String toString() {
         return name;

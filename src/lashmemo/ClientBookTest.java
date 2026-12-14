@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: ClientBookTest.java
+ * Purpose: Checks that searching the client book finds the right client, and throws ClientNotFoundException when there is no match.
+ * Date: December 2026
+ */
 package lashmemo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -93,5 +101,12 @@ public class ClientBookTest {
     @Test
     public void partialSearchNoMatchThrows() {
         assertThrows(ClientNotFoundException.class, () -> book.searchClients("Amanda"));
+    }
+
+    /** hasClient() answers yes or no without throwing. */
+    @Test
+    public void hasClientChecksExactName() {
+        assertEquals(true, book.hasClient("jessica tran"));
+        assertEquals(false, book.hasClient("Jessica"));
     }
 }

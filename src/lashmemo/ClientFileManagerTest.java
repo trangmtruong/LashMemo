@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: ClientFileManagerTest.java
+ * Purpose: Checks that saving and loading keeps every client and visit, and that missing or damaged files throw IOException instead of crashing.
+ * Date: December 2026
+ */
 package lashmemo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -132,5 +140,19 @@ public class ClientFileManagerTest {
 
         Client loaded = manager.load(tempFile.getPath()).findClient("Kayla Nguyen");
         assertEquals("likes / wispy", loaded.getClientNotes());
+    }
+
+    /**
+     * A lash layer with a min longer than its max is caught as a damaged file.
+     *
+     * @throws IOException if the test file can't be written
+     */
+    @Test
+    public void badLashLayerThrows() throws IOException {
+        try (FileWriter out = new FileWriter(tempFile)) {
+            out.write("CLIENT|Jessica Tran|555|notes|goals\n");
+            out.write("VISIT|10/28/2026|75|notes|FULLSET|Black|150.0|Cat eye|Wispy|15|11|0.07|-|-|-|-|-|-\n");
+        }
+        assertThrows(IOException.class, () -> manager.load(tempFile.getPath()));
     }
 }

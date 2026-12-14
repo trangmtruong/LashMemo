@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: ClientSelectionListener.java
+ * Purpose: Shows a client's info and visit history when they're clicked in the list.
+ * Date: December 2026
+ */
 package lashmemo;
 
 import javax.swing.event.ListSelectionEvent;

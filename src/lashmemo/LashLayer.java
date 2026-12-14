@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: LashLayer.java
+ * Purpose: One layer of a lash map (top, middle, or bottom).
+ * Date: December 2026
+ */
 package lashmemo;
 
 /**
@@ -23,24 +31,56 @@ public class LashLayer {
      * @param minLengthMm shortest length in mm
      * @param maxLengthMm longest length in mm
      * @param diameterMm  lash diameter in mm
+     * @throws IllegalArgumentException if a value is 0 or less,
+     *                                  or the min length is longer than the max
      */
     public LashLayer(int minLengthMm, int maxLengthMm, double diameterMm) {
+        if (minLengthMm <= 0 || maxLengthMm <= 0 || diameterMm <= 0) {
+            throw new IllegalArgumentException("Lengths and diameter must be more than 0.");
+        }
+        if (minLengthMm > maxLengthMm) {
+            throw new IllegalArgumentException("Min length can't be longer than max length.");
+        }
         this.minLengthMm = minLengthMm;
         this.maxLengthMm = maxLengthMm;
         this.diameterMm = diameterMm;
     }
 
-    /** @return shortest length in mm */
+    /**
+
+     * Returns shortest length in mm.
+
+     *
+
+     * @return shortest length in mm
+
+     */
     public int getMinLength() {
         return minLengthMm;
     }
 
-    /** @return longest length in mm */
+    /**
+
+     * Returns longest length in mm.
+
+     *
+
+     * @return longest length in mm
+
+     */
     public int getMaxLength() {
         return maxLengthMm;
     }
 
-    /** @return diameter in mm */
+    /**
+
+     * Returns diameter in mm.
+
+     *
+
+     * @return diameter in mm
+
+     */
     public double getDiameter() {
         return diameterMm;
     }

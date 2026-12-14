@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: VisitFormDialog.java
+ * Purpose: Pop-up form for entering a new visit.
+ * Date: December 2026
+ */
 package lashmemo;
 
 import java.awt.BorderLayout;
@@ -41,9 +49,6 @@ public class VisitFormDialog extends JDialog {
     /** Service choices shown in the drop-down. */
     private static final String[] SERVICES = {"Full Set", "Fill", "Korean Lash Lift"};
 
-    /** Layer names, in the same order as the rows of layerFields. */
-    private static final String[] LAYER_NAMES = {"Top", "Middle", "Bottom"};
-
     /**
      * Strict date format: "uuuu" is the year, and STRICT rejects
      * dates that don't exist, like 02/30/2026.
@@ -52,8 +57,13 @@ public class VisitFormDialog extends JDialog {
             DateTimeFormatter.ofPattern("MM/dd/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
     /** Column positions in layerFields. */
+    /** Column for the min length box. */
     private static final int MIN = 0;
+
+    /** Column for the max length box. */
     private static final int MAX = 1;
+
+    /** Column for the diameter box. */
     private static final int DIAMETER = 2;
 
     /** One listener shared by the service drop-down and the add-on checkbox. */
@@ -62,23 +72,46 @@ public class VisitFormDialog extends JDialog {
     /** The visit built from the form, or null if cancelled. */
     private Appointment appointment;
 
+    /** Drop-down to pick the service. */
     private JComboBox<String> serviceBox;
+
+    /** Visit date in MM/DD/YYYY. */
     private JTextField dateField;
+
+    /** Visit length in minutes. */
     private JTextField durationField;
+
+    /** Notes from the visit. */
     private JTextArea notesArea;
 
+    /** Section only shown for fills. */
     private JPanel fillPanel;
+
+    /** Weeks since the client's last visit. */
     private JTextField weeksField;
 
+    /** Section only shown for extensions. */
     private JPanel colorPanel;
+
+    /** Lash color. */
     private JTextField colorField;
 
+    /** Section only shown for lash lifts. */
     private JPanel liftPanel;
+
+    /** Tint color, or None. */
     private JTextField tintField;
+
+    /** Checked when light extensions are added to a lift. */
     private JCheckBox addOnBox;
 
+    /** Section for the lash map. */
     private JPanel lashMapPanel;
+
+    /** Lash shape, like Cat eye. */
     private JTextField shapeField;
+
+    /** Lash style, like Wispy. */
     private JTextField styleField;
 
     /**
@@ -122,12 +155,28 @@ public class VisitFormDialog extends JDialog {
         setLocationRelativeTo(owner);
     }
 
-    /** @return the new visit, or null if the form was cancelled */
+    /**
+
+     * Returns the new visit, or null if the form was cancelled.
+
+     *
+
+     * @return the new visit, or null if the form was cancelled
+
+     */
     public Appointment getAppointment() {
         return appointment;
     }
 
-    /** @return service, date, and duration boxes */
+    /**
+
+     * Returns service, date, and duration boxes.
+
+     *
+
+     * @return service, date, and duration boxes
+
+     */
     private JPanel buildBasicsPanel() {
         serviceBox = new JComboBox<String>(SERVICES);
         serviceBox.addActionListener(updateSectionsListener);
@@ -145,7 +194,15 @@ public class VisitFormDialog extends JDialog {
         return panel;
     }
 
-    /** @return weeks since last visit (fills only) */
+    /**
+
+     * Returns weeks since last visit (fills only).
+
+     *
+
+     * @return weeks since last visit (fills only)
+
+     */
     private JPanel buildFillPanel() {
         weeksField = new JTextField();
         fillPanel = new JPanel(new GridLayout(1, 2, 5, 5));
@@ -155,7 +212,15 @@ public class VisitFormDialog extends JDialog {
         return fillPanel;
     }
 
-    /** @return lash color (full sets and fills) */
+    /**
+
+     * Returns lash color (full sets and fills).
+
+     *
+
+     * @return lash color (full sets and fills)
+
+     */
     private JPanel buildColorPanel() {
         colorField = new JTextField("Black");
         colorPanel = new JPanel(new GridLayout(1, 2, 5, 5));
@@ -165,7 +230,15 @@ public class VisitFormDialog extends JDialog {
         return colorPanel;
     }
 
-    /** @return tint and the light extensions checkbox (lash lifts only) */
+    /**
+
+     * Returns tint and the light extensions checkbox (lash lifts only).
+
+     *
+
+     * @return tint and the light extensions checkbox (lash lifts only)
+
+     */
     private JPanel buildLiftPanel() {
         tintField = new JTextField("None");
         addOnBox = new JCheckBox("Add light extensions (+$"
@@ -181,7 +254,15 @@ public class VisitFormDialog extends JDialog {
         return liftPanel;
     }
 
-    /** @return shape, style, and the 3 x 3 grid of layer boxes */
+    /**
+
+     * Returns shape, style, and the 3 x 3 grid of layer boxes.
+
+     *
+
+     * @return shape, style, and the 3 x 3 grid of layer boxes
+
+     */
     private JPanel buildLashMapPanel() {
         shapeField = new JTextField();
         styleField = new JTextField();
@@ -191,14 +272,14 @@ public class VisitFormDialog extends JDialog {
         shapeStyle.add(new JLabel("Style (like Wispy):"));
         shapeStyle.add(styleField);
 
-        layerFields = new JTextField[3][3];
+        layerFields = new JTextField[LashMap.LAYER_COUNT][3];
         JPanel grid = new JPanel(new GridLayout(4, 4, 5, 5));
         grid.add(new JLabel("Layer"));
         grid.add(new JLabel("Min mm"));
         grid.add(new JLabel("Max mm"));
         grid.add(new JLabel("Diameter"));
         for (int row = 0; row < layerFields.length; row++) {
-            grid.add(new JLabel(LAYER_NAMES[row]));
+            grid.add(new JLabel(LashMap.getLayerName(row)));
             for (int col = 0; col < layerFields[row].length; col++) {
                 layerFields[row][col] = new JTextField(4);
                 grid.add(layerFields[row][col]);
@@ -213,7 +294,15 @@ public class VisitFormDialog extends JDialog {
         return lashMapPanel;
     }
 
-    /** @return the visit notes box */
+    /**
+
+     * Returns the visit notes box.
+
+     *
+
+     * @return the visit notes box
+
+     */
     private JPanel buildNotesPanel() {
         notesArea = new JTextArea(3, 30);
         notesArea.setLineWrap(true);
@@ -284,7 +373,7 @@ public class VisitFormDialog extends JDialog {
      *
      * @return the lash map
      * @throws NumberFormatException    if a layer box has letters in it
-     * @throws IllegalArgumentException if a layer is half filled in or doesn't make sense
+     * @throws IllegalArgumentException if a layer is half filled in, or LashLayer rejects its values
      */
     private LashMap buildLashMap() {
         LashMap map = new LashMap(shapeField.getText().trim(), styleField.getText().trim());
@@ -296,22 +385,20 @@ public class VisitFormDialog extends JDialog {
             if (min.isEmpty() && max.isEmpty() && diameter.isEmpty()) {
                 continue; // layer skipped
             }
+            String layerName = LashMap.getLayerName(row);
             if (min.isEmpty() || max.isEmpty() || diameter.isEmpty()) {
                 throw new IllegalArgumentException("Fill in all 3 boxes for the "
-                        + LAYER_NAMES[row] + " layer, or leave all 3 blank.");
+                        + layerName + " layer, or leave all 3 blank.");
             }
             int minLength = Integer.parseInt(min);
             int maxLength = Integer.parseInt(max);
             double diameterMm = Double.parseDouble(diameter);
-            if (minLength <= 0 || diameterMm <= 0) {
-                throw new IllegalArgumentException("Lengths and diameter must be more than 0 ("
-                        + LAYER_NAMES[row] + " layer).");
+            try {
+                // LashLayer checks its own values
+                map.setLayer(row, new LashLayer(minLength, maxLength, diameterMm));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException(layerName + " layer: " + e.getMessage());
             }
-            if (minLength > maxLength) {
-                throw new IllegalArgumentException("Min length can't be longer than max length ("
-                        + LAYER_NAMES[row] + " layer).");
-            }
-            map.setLayer(row, new LashLayer(minLength, maxLength, diameterMm));
         }
         return map;
     }
@@ -363,6 +450,11 @@ public class VisitFormDialog extends JDialog {
      * checked or unchecked), since both just need the form to update.
      */
     private class UpdateSectionsListener implements ActionListener {
+        /**
+         * Updates which sections of the form are shown.
+         *
+         * @param event the change to the drop-down or checkbox
+         */
         @Override
         public void actionPerformed(ActionEvent event) {
             updateVisibleSections();
@@ -374,6 +466,11 @@ public class VisitFormDialog extends JDialog {
      * shows a pop-up and keeps the form open instead of crashing.
      */
     private class SaveVisitListener implements ActionListener {
+        /**
+         * Tries to save the visit.
+         *
+         * @param event the click
+         */
         @Override
         public void actionPerformed(ActionEvent event) {
             try {
@@ -392,6 +489,11 @@ public class VisitFormDialog extends JDialog {
 
     /** Closes the form without saving. */
     private class CancelListener implements ActionListener {
+        /**
+         * Closes the form with no visit.
+         *
+         * @param event the click
+         */
         @Override
         public void actionPerformed(ActionEvent event) {
             appointment = null;

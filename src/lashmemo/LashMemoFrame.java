@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: LashMemoFrame.java
+ * Purpose: The main LashMemo window (the "view" in MVC).
+ * Date: December 2026
+ */
 package lashmemo;
 
 import java.awt.BorderLayout;
@@ -201,7 +209,15 @@ public class LashMemoFrame extends JFrame {
         return area;
     }
 
-    /** @return the client book */
+    /**
+
+     * Returns the client book.
+
+     *
+
+     * @return the client book
+
+     */
     public ClientBook getClientBook() {
         return clientBook;
     }
@@ -217,22 +233,54 @@ public class LashMemoFrame extends JFrame {
         showClient(null);
     }
 
-    /** @return the file manager */
+    /**
+
+     * Returns the file manager.
+
+     *
+
+     * @return the file manager
+
+     */
     public ClientFileManager getFileManager() {
         return fileManager;
     }
 
-    /** @return the text typed in the search box */
+    /**
+
+     * Returns the text typed in the search box.
+
+     *
+
+     * @return the text typed in the search box
+
+     */
     public String getSearchText() {
         return searchField.getText();
     }
 
-    /** @return the selected client, or null if none */
+    /**
+
+     * Returns the selected client, or null if none.
+
+     *
+
+     * @return the selected client, or null if none
+
+     */
     public Client getSelectedClient() {
         return clientList.getSelectedValue();
     }
 
-    /** @return the selected visit, or null if none */
+    /**
+
+     * Returns the selected visit, or null if none.
+
+     *
+
+     * @return the selected visit, or null if none
+
+     */
     public Appointment getSelectedVisit() {
         return visitList.getSelectedValue();
     }

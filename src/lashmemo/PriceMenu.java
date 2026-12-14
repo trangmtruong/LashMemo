@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: PriceMenu.java
+ * Purpose: The studio's price menu, used when a new visit is entered in the app.
+ * Date: December 2026
+ */
 package lashmemo;
 
 /**

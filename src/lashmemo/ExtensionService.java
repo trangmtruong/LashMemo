@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: ExtensionService.java
+ * Purpose: Parent class for lash extension services (full sets and fills).
+ * Date: December 2026
+ */
 package lashmemo;
 
 /**
@@ -30,12 +38,28 @@ public abstract class ExtensionService extends Service {
         this.lashMap = lashMap;
     }
 
-    /** @return the lash color */
+    /**
+
+     * Returns the lash color.
+
+     *
+
+     * @return the lash color
+
+     */
     public String getColor() {
         return color;
     }
 
-    /** @return the lash map */
+    /**
+
+     * Returns the lash map.
+
+     *
+
+     * @return the lash map
+
+     */
     public LashMap getLashMap() {
         return lashMap;
     }
@@ -47,6 +71,21 @@ public abstract class ExtensionService extends Service {
      */
     @Override
     public String getDetails() {
-        return "Service: " + getName() + "\nColor: " + color + "\nLash map: " + lashMap;
+        return super.getDetails() + "\nColor: " + color + "\nLash map: " + lashMap;
+    }
+
+    /**
+     * Builds the save line shared by every extension service:
+     * type, color, the service's own fields, then the lash map.
+     * FullSet and Fill only pass in the parts that are different.
+     *
+     * @param type          the service type, like "FULLSET" or "FILL"
+     * @param serviceFields the fields only this kind of service has
+     * @return the full save line for this service
+     */
+    protected String buildFileString(String type, String serviceFields) {
+        return type + SEPARATOR + Saveable.clean(color)
+                + SEPARATOR + serviceFields
+                + SEPARATOR + lashMap.toFileString();
     }
 }

@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: LashMemoTest.java
+ * Purpose: Quick test of the model classes with sample data.
+ * Date: December 2026
+ */
 package lashmemo;
 
 /**

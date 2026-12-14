@@ -1,8 +1,15 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: AddClientButtonListener.java
+ * Purpose: Opens a small form to add a new client when Add Client is clicked.
+ * Date: December 2026
+ */
 package lashmemo;
 
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -12,14 +19,11 @@ import javax.swing.JTextField;
 /**
  * Opens a small form to add a new client when Add Client is clicked.
  *
- * AddClientButtonListener IS an ActionListener (implements the interface).
+ * Inheritance: AddClientButtonListener IS-A LashMemoListener (which IS an ActionListener).
  *
  * @author Mia Truong
  */
-public class AddClientButtonListener implements ActionListener {
-
-    /** The main window. */
-    private LashMemoFrame frame;
+public class AddClientButtonListener extends LashMemoListener {
 
     /**
      * Creates the listener.
@@ -27,7 +31,7 @@ public class AddClientButtonListener implements ActionListener {
      * @param frame the main window
      */
     public AddClientButtonListener(LashMemoFrame frame) {
-        this.frame = frame;
+        super(frame);
     }
 
     /**
@@ -66,13 +70,10 @@ public class AddClientButtonListener implements ActionListener {
         }
 
         // Don't allow two clients with the same name, or search would be confusing
-        try {
-            frame.getClientBook().findClient(name);
+        if (frame.getClientBook().hasClient(name)) {
             JOptionPane.showMessageDialog(frame, name + " is already in your client list.",
                     "Duplicate Client", JOptionPane.WARNING_MESSAGE);
             return;
-        } catch (ClientNotFoundException e) {
-            // Not found, so it's safe to add
         }
 
         Client client = new Client(name, phoneField.getText().trim(),

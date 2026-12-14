@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: Saveable.java
+ * Purpose: Something that can turn itself into a line of text for the save file.
+ * Date: December 2026
+ */
 package lashmemo;
 
 /**

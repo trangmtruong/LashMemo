@@ -1,21 +1,25 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: NewVisitButtonListener.java
+ * Purpose: Opens the New Visit form for the selected client.
+ * Date: December 2026
+ */
 package lashmemo;
 
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 import javax.swing.JOptionPane;
 
 /**
  * Opens the New Visit form for the selected client.
  *
- * NewVisitButtonListener IS an ActionListener (implements the interface).
+ * Inheritance: NewVisitButtonListener IS-A LashMemoListener (which IS an ActionListener).
  *
  * @author Mia Truong
  */
-public class NewVisitButtonListener implements ActionListener {
-
-    /** The main window. */
-    private LashMemoFrame frame;
+public class NewVisitButtonListener extends LashMemoListener {
 
     /**
      * Creates the listener.
@@ -23,7 +27,7 @@ public class NewVisitButtonListener implements ActionListener {
      * @param frame the main window
      */
     public NewVisitButtonListener(LashMemoFrame frame) {
-        this.frame = frame;
+        super(frame);
     }
 
     /**

@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: ClientFileManager.java
+ * Purpose: Saves the client book to a text file and loads it back.
+ * Date: December 2026
+ */
 package lashmemo;
 
 import java.io.BufferedReader;
@@ -15,6 +23,10 @@ import java.io.IOException;
  * @author Mia Truong
  */
 public class ClientFileManager {
+
+    /** Creates a file manager. It keeps no data of its own between saves. */
+    public ClientFileManager() {
+    }
 
     /**
      * Saves every client and visit to a text file.
@@ -71,8 +83,9 @@ public class ClientFileManager {
                     } else {
                         throw new IOException("Line " + lineNumber + " is not a client or a visit.");
                     }
-                } catch (ArrayIndexOutOfBoundsException | NumberFormatException e) {
-                    // Missing fields or a number that isn't a number
+                } catch (ArrayIndexOutOfBoundsException | IllegalArgumentException e) {
+                    // Missing fields, a number that isn't a number (NumberFormatException
+                    // is a kind of IllegalArgumentException), or a bad lash layer
                     throw new IOException("Line " + lineNumber + " of the save file is damaged.", e);
                 }
             }
@@ -142,7 +155,7 @@ public class ClientFileManager {
      */
     private LashMap readLashMap(String[] parts, int start) {
         LashMap map = new LashMap(parts[start], parts[start + 1]);
-        for (int layer = 0; layer < 3; layer++) {
+        for (int layer = 0; layer < LashMap.LAYER_COUNT; layer++) {
             int field = start + 2 + layer * 3;
             if (!parts[field].equals("-")) {
                 map.setLayer(layer, new LashLayer(

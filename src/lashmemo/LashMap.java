@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: LashMap.java
+ * Purpose: A lash map: the overall shape and style of a set, plus its three layers.
+ * Date: December 2026
+ */
 package lashmemo;
 
 /**
@@ -18,6 +26,9 @@ public class LashMap implements Saveable {
 
     /** Position of the bottom layer in the layers array. */
     public static final int BOTTOM = 2;
+
+    /** How many layers every lash map has. */
+    public static final int LAYER_COUNT = 3;
 
     /** Names of the layers, in the same order as the array. */
     private static final String[] LAYER_NAMES = {"Top", "Middle", "Bottom"};
@@ -40,7 +51,7 @@ public class LashMap implements Saveable {
     public LashMap(String shape, String style) {
         this.shape = shape;
         this.style = style;
-        this.layers = new LashLayer[3];
+        this.layers = new LashLayer[LAYER_COUNT];
     }
 
     /**
@@ -63,12 +74,38 @@ public class LashMap implements Saveable {
         return layers[position];
     }
 
-    /** @return the lash shape */
+    /**
+     * Gets a layer's name, so other classes don't keep their own copy.
+     *
+     * @param position TOP, MIDDLE, or BOTTOM
+     * @return "Top", "Middle", or "Bottom"
+     */
+    public static String getLayerName(int position) {
+        return LAYER_NAMES[position];
+    }
+
+    /**
+
+     * Returns the lash shape.
+
+     *
+
+     * @return the lash shape
+
+     */
     public String getShape() {
         return shape;
     }
 
-    /** @return the lash style */
+    /**
+
+     * Returns the lash style.
+
+     *
+
+     * @return the lash style
+
+     */
     public String getStyle() {
         return style;
     }

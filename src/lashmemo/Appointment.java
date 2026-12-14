@@ -1,3 +1,11 @@
+/*
+ * Name: Mia Truong
+ * Course: CISC 191 - Intermediate Java Programming
+ * Project: LashMemo (client records app for lash artists)
+ * File: Appointment.java
+ * Purpose: A record of one visit: the date, the service done, how long it took, and notes from the appointment.
+ * Date: December 2026
+ */
 package lashmemo;
 
 /**
@@ -38,22 +46,54 @@ public class Appointment implements Saveable {
         this.visitNotes = visitNotes;
     }
 
-    /** @return the visit date */
+    /**
+
+     * Returns the visit date.
+
+     *
+
+     * @return the visit date
+
+     */
     public String getDate() {
         return date;
     }
 
-    /** @return the service done */
+    /**
+
+     * Returns the service done.
+
+     *
+
+     * @return the service done
+
+     */
     public Service getService() {
         return service;
     }
 
-    /** @return the visit length in minutes */
+    /**
+
+     * Returns the visit length in minutes.
+
+     *
+
+     * @return the visit length in minutes
+
+     */
     public int getDurationMinutes() {
         return durationMinutes;
     }
 
-    /** @return the visit notes */
+    /**
+
+     * Returns the visit notes.
+
+     *
+
+     * @return the visit notes
+
+     */
     public String getVisitNotes() {
         return visitNotes;
     }
@@ -74,7 +114,7 @@ public class Appointment implements Saveable {
      */
     public String getDetails() {
         return "Date: " + date + "\n" + service.getDetails()
-                + "\nPrice: $" + getPrice()
+                + "\nPrice: $" + String.format("%.2f", getPrice())
                 + "\nDuration: " + durationMinutes + " min"
                 + "\nVisit notes: " + visitNotes;
     }
