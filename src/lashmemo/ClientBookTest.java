@@ -3,6 +3,8 @@ package lashmemo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.ArrayList;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -54,5 +56,42 @@ public class ClientBookTest {
     public void throwsWhenBookIsEmpty() {
         ClientBook emptyBook = new ClientBook();
         assertThrows(ClientNotFoundException.class, () -> emptyBook.findClient("Jessica Tran"));
+    }
+
+    /**
+     * Part of a first name finds every client with that name.
+     *
+     * @throws ClientNotFoundException if the search finds nobody
+     */
+    @Test
+    public void partialSearchFindsAllMatches() throws ClientNotFoundException {
+        ClientBook jessBook = new ClientBook();
+        jessBook.addClient(new Client("Jess Tran", "", "", ""));
+        jessBook.addClient(new Client("Jess Thompson", "", "", ""));
+        jessBook.addClient(new Client("Jessica White", "", "", ""));
+        jessBook.addClient(new Client("Kayla Nguyen", "", "", ""));
+
+        ArrayList<Client> matches = jessBook.searchClients("jess");
+        assertEquals(3, matches.size());
+        assertEquals("Jess Tran", matches.get(0).getName());
+        assertEquals("Jessica White", matches.get(2).getName());
+    }
+
+    /**
+     * A last name alone also works.
+     *
+     * @throws ClientNotFoundException if the search finds nobody
+     */
+    @Test
+    public void partialSearchByLastName() throws ClientNotFoundException {
+        ArrayList<Client> matches = book.searchClients("NGUYEN");
+        assertEquals(1, matches.size());
+        assertEquals("Kayla Nguyen", matches.get(0).getName());
+    }
+
+    /** A partial search with no matches throws ClientNotFoundException. */
+    @Test
+    public void partialSearchNoMatchThrows() {
+        assertThrows(ClientNotFoundException.class, () -> book.searchClients("Amanda"));
     }
 }

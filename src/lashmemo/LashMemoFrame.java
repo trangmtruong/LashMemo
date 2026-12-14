@@ -5,6 +5,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
@@ -115,6 +116,7 @@ public class LashMemoFrame extends JFrame {
 
         // Search row
         searchField = new JTextField();
+        searchField.setToolTipText("Type part of a name. Leave blank and search to show everyone.");
         JButton searchButton = new JButton("Search");
         SearchButtonListener searchListener = new SearchButtonListener(this);
         searchButton.addActionListener(searchListener);
@@ -235,10 +237,19 @@ public class LashMemoFrame extends JFrame {
         return visitList.getSelectedValue();
     }
 
-    /** Reloads the client list from the client book. */
+    /** Reloads the client list with every client in the client book. */
     public void refreshClientList() {
+        showClientList(clientBook.getClients());
+    }
+
+    /**
+     * Shows only the given clients in the client list (like search results).
+     *
+     * @param clients the clients to show
+     */
+    public void showClientList(ArrayList<Client> clients) {
         clientListModel.clear();
-        for (Client client : clientBook.getClients()) {
+        for (Client client : clients) {
             clientListModel.addElement(client);
         }
     }

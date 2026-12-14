@@ -58,4 +58,26 @@ public class ClientBook {
         // Went through every client with no match
         throw new ClientNotFoundException(name);
     }
+
+    /**
+     * Finds every client whose name contains the search text (ignoring
+     * upper/lower case), so "jess" finds Jess Tran, Jessica White, and so on.
+     *
+     * @param text part of a name to search for
+     * @return all matching clients, in the order they were added
+     * @throws ClientNotFoundException if no client's name contains the text
+     */
+    public ArrayList<Client> searchClients(String text) throws ClientNotFoundException {
+        String search = text.trim().toLowerCase();
+        ArrayList<Client> matches = new ArrayList<Client>();
+        for (Client client : clients) {
+            if (client.getName().toLowerCase().contains(search)) {
+                matches.add(client);
+            }
+        }
+        if (matches.isEmpty()) {
+            throw new ClientNotFoundException(text.trim());
+        }
+        return matches;
+    }
 }

@@ -7,6 +7,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -42,10 +44,20 @@ public class VisitFormDialog extends JDialog {
     /** Layer names, in the same order as the rows of layerFields. */
     private static final String[] LAYER_NAMES = {"Top", "Middle", "Bottom"};
 
+    /**
+     * Strict date format: "uuuu" is the year, and STRICT rejects
+     * dates that don't exist, like 02/30/2026.
+     */
+    private static final DateTimeFormatter DATE_FORMAT =
+            DateTimeFormatter.ofPattern("MM/dd/uuuu").withResolverStyle(ResolverStyle.STRICT);
+
     /** Column positions in layerFields. */
     private static final int MIN = 0;
     private static final int MAX = 1;
     private static final int DIAMETER = 2;
+
+    /** One listener shared by the service drop-down and the add-on checkbox. */
+    private final ActionListener updateSectionsListener = new UpdateSectionsListener();
 
     /** The visit built from the form, or null if cancelled. */
     private Appointment appointment;
@@ -118,8 +130,8 @@ public class VisitFormDialog extends JDialog {
     /** @return service, date, and duration boxes */
     private JPanel buildBasicsPanel() {
         serviceBox = new JComboBox<String>(SERVICES);
-        serviceBox.addActionListener(new ServiceChoiceListener());
-        dateField = new JTextField(LocalDate.now().format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
+        serviceBox.addActionListener(updateSectionsListener);
+        dateField = new JTextField(LocalDate.now().format(DATE_FORMAT));
         durationField = new JTextField();
 
         JPanel panel = new JPanel(new GridLayout(3, 2, 5, 5));
@@ -158,7 +170,7 @@ public class VisitFormDialog extends JDialog {
         tintField = new JTextField("None");
         addOnBox = new JCheckBox("Add light extensions (+$"
                 + String.format("%.0f", PriceMenu.LIGHT_EXTENSIONS_ADD_ON) + ")");
-        addOnBox.addActionListener(new AddOnListener());
+        addOnBox.addActionListener(updateSectionsListener);
 
         liftPanel = new JPanel(new GridLayout(2, 2, 5, 5));
         liftPanel.setBorder(BorderFactory.createTitledBorder("Korean Lash Lift"));
@@ -234,10 +246,7 @@ public class VisitFormDialog extends JDialog {
      * @throws IllegalArgumentException if a value doesn't make sense
      */
     private Appointment buildAppointment() {
-        String date = dateField.getText().trim();
-        if (date.isEmpty()) {
-            throw new IllegalArgumentException("Please enter the date.");
-        }
+        String date = readDate();
         int duration = readInt(durationField, "Duration");
         if (duration <= 0) {
             throw new IllegalArgumentException("Duration must be more than 0 minutes.");
@@ -308,6 +317,31 @@ public class VisitFormDialog extends JDialog {
     }
 
     /**
+     * Reads the date box and checks it's a real date in MM/DD/YYYY format.
+     * Catches typos like "02/30/2026", "13/01/2026", or random text.
+     *
+     * @return the date, formatted as MM/DD/YYYY
+     * @throws IllegalArgumentException if the date is empty, not real, or in the future
+     */
+    private String readDate() {
+        String text = dateField.getText().trim();
+        if (text.isEmpty()) {
+            throw new IllegalArgumentException("Please enter the date.");
+        }
+        LocalDate date;
+        try {
+            date = LocalDate.parse(text, DATE_FORMAT);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("\"" + text + "\" isn't a real date. "
+                    + "Use MM/DD/YYYY, like " + LocalDate.now().format(DATE_FORMAT) + ".");
+        }
+        if (date.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("The visit date can't be in the future.");
+        }
+        return date.format(DATE_FORMAT);
+    }
+
+    /**
      * Reads a whole number from a box, with a clear message if it isn't one.
      *
      * @param field the box to read
@@ -323,16 +357,12 @@ public class VisitFormDialog extends JDialog {
         }
     }
 
-    /** Updates the form when a different service is chosen. */
-    private class ServiceChoiceListener implements ActionListener {
-        @Override
-        public void actionPerformed(ActionEvent event) {
-            updateVisibleSections();
-        }
-    }
-
-    /** Shows or hides the lash map when the add-on box is checked. */
-    private class AddOnListener implements ActionListener {
+    /**
+     * Shows only the boxes that fit the form. Shared by the service drop-down
+     * (when a different service is chosen) and the add-on checkbox (when it's
+     * checked or unchecked), since both just need the form to update.
+     */
+    private class UpdateSectionsListener implements ActionListener {
         @Override
         public void actionPerformed(ActionEvent event) {
             updateVisibleSections();

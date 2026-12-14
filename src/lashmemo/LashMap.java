@@ -81,7 +81,7 @@ public class LashMap implements Saveable {
      */
     @Override
     public String toString() {
-        String result = style + " " + shape;
+        String result = (style + " " + shape).trim();
         for (int i = 0; i < layers.length; i++) {
             if (layers[i] != null) {
                 result += "\n" + LAYER_NAMES[i] + ": " + layers[i];
