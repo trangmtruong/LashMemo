@@ -47,52 +47,36 @@ public class Appointment implements Saveable {
     }
 
     /**
-
      * Returns the visit date.
-
      *
-
      * @return the visit date
-
      */
     public String getDate() {
         return date;
     }
 
     /**
-
      * Returns the service done.
-
      *
-
      * @return the service done
-
      */
     public Service getService() {
         return service;
     }
 
     /**
-
      * Returns the visit length in minutes.
-
      *
-
      * @return the visit length in minutes
-
      */
     public int getDurationMinutes() {
         return durationMinutes;
     }
 
     /**
-
      * Returns the visit notes.
-
      *
-
      * @return the visit notes
-
      */
     public String getVisitNotes() {
         return visitNotes;

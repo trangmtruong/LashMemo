@@ -39,26 +39,18 @@ public abstract class ExtensionService extends Service {
     }
 
     /**
-
      * Returns the lash color.
-
      *
-
      * @return the lash color
-
      */
     public String getColor() {
         return color;
     }
 
     /**
-
      * Returns the lash map.
-
      *
-
      * @return the lash map
-
      */
     public LashMap getLashMap() {
         return lashMap;

@@ -126,11 +126,25 @@ public class ClientFileManager {
                         readLashMap(parts, start + 3),
                         Double.parseDouble(parts[start + 2]));
             case "FILL":
+                // Lash map fields: shape, style, and 3 values for each layer
+                int mapFields = 2 + LashMap.LAYER_COUNT * 3;
+                int fieldsLeft = parts.length - (start + 1);
+                if (fieldsLeft == 4 + mapFields) { // color, weeks, 2 prices, then the map
+                    // Older save files had only 2-week and 3-week prices.
+                    // Use the 2-week price for 1 week too, like the app used to.
+                    double oldTwoWeek = Double.parseDouble(parts[start + 3]);
+                    return new Fill(parts[start + 1],
+                            readLashMap(parts, start + 5),
+                            Integer.parseInt(parts[start + 2]),
+                            oldTwoWeek, oldTwoWeek,
+                            Double.parseDouble(parts[start + 4]));
+                }
                 return new Fill(parts[start + 1],
-                        readLashMap(parts, start + 5),
+                        readLashMap(parts, start + 6),
                         Integer.parseInt(parts[start + 2]),
                         Double.parseDouble(parts[start + 3]),
-                        Double.parseDouble(parts[start + 4]));
+                        Double.parseDouble(parts[start + 4]),
+                        Double.parseDouble(parts[start + 5]));
             case "LIFT":
                 String tint = parts[start + 1];
                 double flatPrice = Double.parseDouble(parts[start + 2]);

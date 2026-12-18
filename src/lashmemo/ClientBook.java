@@ -46,13 +46,9 @@ public class ClientBook {
     }
 
     /**
-
      * Returns all clients.
-
      *
-
      * @return all clients
-
      */
     public ArrayList<Client> getClients() {
         return clients;

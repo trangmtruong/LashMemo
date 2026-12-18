@@ -85,26 +85,18 @@ public class LashMap implements Saveable {
     }
 
     /**
-
      * Returns the lash shape.
-
      *
-
      * @return the lash shape
-
      */
     public String getShape() {
         return shape;
     }
 
     /**
-
      * Returns the lash style.
-
      *
-
      * @return the lash style
-
      */
     public String getStyle() {
         return style;

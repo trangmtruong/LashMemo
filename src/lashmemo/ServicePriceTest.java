@@ -9,6 +9,7 @@
 package lashmemo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,32 +38,46 @@ public class ServicePriceTest {
         assertEquals(150, fullSet.calculatePrice(), 0.001);
     }
 
+    /** A fill at 1 week uses the 1-week price. */
+    @Test
+    public void fillAtOneWeek() {
+        Fill fill = new Fill("Black", lashMap, 1, 60, 100, 120);
+        assertEquals(60, fill.calculatePrice(), 0.001);
+    }
+
+    /** A fill at 0 weeks (same week) still uses the 1-week price. */
+    @Test
+    public void fillUnderOneWeek() {
+        Fill fill = new Fill("Black", lashMap, 0, 60, 100, 120);
+        assertEquals(60, fill.calculatePrice(), 0.001);
+    }
+
     /** A fill at 2 weeks uses the 2-week price. */
     @Test
     public void fillAtTwoWeeks() {
-        Fill fill = new Fill("Black", lashMap, 2, 65, 80);
-        assertEquals(65, fill.calculatePrice(), 0.001);
-    }
-
-    /** A fill under 2 weeks still uses the 2-week price. */
-    @Test
-    public void fillUnderTwoWeeks() {
-        Fill fill = new Fill("Black", lashMap, 1, 65, 80);
-        assertEquals(65, fill.calculatePrice(), 0.001);
+        Fill fill = new Fill("Black", lashMap, 2, 60, 100, 120);
+        assertEquals(100, fill.calculatePrice(), 0.001);
     }
 
     /** A fill at 3 weeks uses the 3-week price. */
     @Test
     public void fillAtThreeWeeks() {
-        Fill fill = new Fill("Black", lashMap, 3, 65, 80);
-        assertEquals(80, fill.calculatePrice(), 0.001);
+        Fill fill = new Fill("Black", lashMap, 3, 60, 100, 120);
+        assertEquals(120, fill.calculatePrice(), 0.001);
     }
 
-    /** A fill past 3 weeks uses the 3-week price. */
+    /** Past 3 weeks isn't a fill anymore: the client needs a full set. */
     @Test
-    public void fillPastThreeWeeks() {
-        Fill fill = new Fill("Black", lashMap, 4, 65, 80);
-        assertEquals(80, fill.calculatePrice(), 0.001);
+    public void fillPastThreeWeeksThrows() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Fill("Black", lashMap, 4, 60, 100, 120));
+    }
+
+    /** Negative weeks are rejected. */
+    @Test
+    public void negativeWeeksThrows() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Fill("Black", lashMap, -1, 60, 100, 120));
     }
 
     /** A lash lift without the add-on is just the flat price. */
@@ -83,7 +98,7 @@ public class ServicePriceTest {
     @Test
     public void appointmentAsksServiceForPrice() {
         Appointment visit = new Appointment("10/28/2026",
-                new Fill("Black", lashMap, 2, 65, 80), 75, "Test visit");
-        assertEquals(65, visit.getPrice(), 0.001);
+                new Fill("Black", lashMap, 2, 60, 100, 120), 75, "Test visit");
+        assertEquals(100, visit.getPrice(), 0.001);
     }
 }

@@ -62,26 +62,18 @@ public class KoreanLashLift extends Service {
     }
 
     /**
-
      * Returns the tint color, or "None".
-
      *
-
      * @return the tint color, or "None"
-
      */
     public String getTint() {
         return tint;
     }
 
     /**
-
      * Returns true if light extensions were added.
-
      *
-
      * @return true if light extensions were added
-
      */
     public boolean hasLightExtensions() {
         return lightExtensions;

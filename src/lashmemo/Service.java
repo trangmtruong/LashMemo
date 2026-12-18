@@ -31,13 +31,9 @@ public abstract class Service implements Saveable {
     }
 
     /**
-
      * Returns the service name.
-
      *
-
      * @return the service name
-
      */
     public String getName() {
         return name;

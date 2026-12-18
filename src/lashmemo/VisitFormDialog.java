@@ -156,26 +156,18 @@ public class VisitFormDialog extends JDialog {
     }
 
     /**
-
      * Returns the new visit, or null if the form was cancelled.
-
      *
-
      * @return the new visit, or null if the form was cancelled
-
      */
     public Appointment getAppointment() {
         return appointment;
     }
 
     /**
-
      * Returns service, date, and duration boxes.
-
      *
-
      * @return service, date, and duration boxes
-
      */
     private JPanel buildBasicsPanel() {
         serviceBox = new JComboBox<String>(SERVICES);
@@ -195,31 +187,23 @@ public class VisitFormDialog extends JDialog {
     }
 
     /**
-
      * Returns weeks since last visit (fills only).
-
      *
-
      * @return weeks since last visit (fills only)
-
      */
     private JPanel buildFillPanel() {
         weeksField = new JTextField();
         fillPanel = new JPanel(new GridLayout(1, 2, 5, 5));
         fillPanel.setBorder(BorderFactory.createTitledBorder("Fill"));
-        fillPanel.add(new JLabel("Weeks since last visit:"));
+        fillPanel.add(new JLabel("Weeks since last visit (1 to " + Fill.MAX_WEEKS + "):"));
         fillPanel.add(weeksField);
         return fillPanel;
     }
 
     /**
-
      * Returns lash color (full sets and fills).
-
      *
-
      * @return lash color (full sets and fills)
-
      */
     private JPanel buildColorPanel() {
         colorField = new JTextField("Black");
@@ -231,13 +215,9 @@ public class VisitFormDialog extends JDialog {
     }
 
     /**
-
      * Returns tint and the light extensions checkbox (lash lifts only).
-
      *
-
      * @return tint and the light extensions checkbox (lash lifts only)
-
      */
     private JPanel buildLiftPanel() {
         tintField = new JTextField("None");
@@ -255,13 +235,9 @@ public class VisitFormDialog extends JDialog {
     }
 
     /**
-
      * Returns shape, style, and the 3 x 3 grid of layer boxes.
-
      *
-
      * @return shape, style, and the 3 x 3 grid of layer boxes
-
      */
     private JPanel buildLashMapPanel() {
         shapeField = new JTextField();
@@ -295,13 +271,9 @@ public class VisitFormDialog extends JDialog {
     }
 
     /**
-
      * Returns the visit notes box.
-
      *
-
      * @return the visit notes box
-
      */
     private JPanel buildNotesPanel() {
         notesArea = new JTextArea(3, 30);
@@ -349,11 +321,9 @@ public class VisitFormDialog extends JDialog {
                 break;
             case "Fill":
                 int weeks = readInt(weeksField, "Weeks since last visit");
-                if (weeks < 0) {
-                    throw new IllegalArgumentException("Weeks can't be negative.");
-                }
+                // Fill checks the weeks itself (no negatives, nothing past 3 weeks)
                 service = new Fill(colorField.getText().trim(), buildLashMap(), weeks,
-                        PriceMenu.FILL_TWO_WEEK, PriceMenu.FILL_THREE_WEEK);
+                        PriceMenu.FILL_ONE_WEEK, PriceMenu.FILL_TWO_WEEK, PriceMenu.FILL_THREE_WEEK);
                 break;
             default: // Korean Lash Lift
                 String tint = tintField.getText().trim().isEmpty() ? "None" : tintField.getText().trim();

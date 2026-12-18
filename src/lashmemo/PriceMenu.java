@@ -18,11 +18,14 @@ public final class PriceMenu {
     /** Price of a full set. */
     public static final double FULL_SET = 150;
 
-    /** Price of a fill at 2 weeks or less. */
-    public static final double FILL_TWO_WEEK = 65;
+    /** Price of a fill at 1 week or less. */
+    public static final double FILL_ONE_WEEK = 65;
 
-    /** Price of a fill at 3 weeks or more. */
-    public static final double FILL_THREE_WEEK = 80;
+    /** Price of a fill at 2 weeks. */
+    public static final double FILL_TWO_WEEK = 105;
+
+    /** Price of a fill at 3 weeks. Past 3 weeks, the client needs a full set. */
+    public static final double FILL_THREE_WEEK = 135;
 
     /** Price of a Korean lash lift. */
     public static final double LASH_LIFT = 85;

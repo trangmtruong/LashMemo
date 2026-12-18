@@ -61,78 +61,54 @@ public class Client implements Saveable {
     }
 
     /**
-
      * Returns the client's name.
-
      *
-
      * @return the client's name
-
      */
     public String getName() {
         return name;
     }
 
     /**
-
      * Returns the client's phone number.
-
      *
-
      * @return the client's phone number
-
      */
     public String getPhone() {
         return phone;
     }
 
     /**
-
      * Returns the client notes.
-
      *
-
      * @return the client notes
-
      */
     public String getClientNotes() {
         return clientNotes;
     }
 
     /**
-
      * Returns the lash goals.
-
      *
-
      * @return the lash goals
-
      */
     public String getLashGoals() {
         return lashGoals;
     }
 
     /**
-
      * Returns the visit history.
-
      *
-
      * @return the visit history
-
      */
     public ArrayList<Appointment> getVisits() {
         return visits;
     }
 
     /**
-
      * Returns the client's name, so lists show names.
-
      *
-
      * @return the client's name, so lists show names
-
      */
     @Override
     public String toString() {

@@ -47,39 +47,27 @@ public class LashLayer {
     }
 
     /**
-
      * Returns shortest length in mm.
-
      *
-
      * @return shortest length in mm
-
      */
     public int getMinLength() {
         return minLengthMm;
     }
 
     /**
-
      * Returns longest length in mm.
-
      *
-
      * @return longest length in mm
-
      */
     public int getMaxLength() {
         return maxLengthMm;
     }
 
     /**
-
      * Returns diameter in mm.
-
      *
-
      * @return diameter in mm
-
      */
     public double getDiameter() {
         return diameterMm;

@@ -36,7 +36,7 @@ public class LashMemoTest {
         jessica.addVisit(new Appointment("10/14/2026",
                 new FullSet("Black", catEye, 150), 120, "Leaving for Cancun next week."));
         jessica.addVisit(new Appointment("10/28/2026",
-                new Fill("Black", catEye, 2, 65, 80), 75, "Ask how Cancun was!"));
+                new Fill("Black", catEye, 2, 60, 100, 120), 75, "Ask how Cancun was!"));
 
         ClientBook book = new ClientBook();
         book.addClient(jessica);

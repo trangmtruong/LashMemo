@@ -210,13 +210,9 @@ public class LashMemoFrame extends JFrame {
     }
 
     /**
-
      * Returns the client book.
-
      *
-
      * @return the client book
-
      */
     public ClientBook getClientBook() {
         return clientBook;
@@ -234,52 +230,36 @@ public class LashMemoFrame extends JFrame {
     }
 
     /**
-
      * Returns the file manager.
-
      *
-
      * @return the file manager
-
      */
     public ClientFileManager getFileManager() {
         return fileManager;
     }
 
     /**
-
      * Returns the text typed in the search box.
-
      *
-
      * @return the text typed in the search box
-
      */
     public String getSearchText() {
         return searchField.getText();
     }
 
     /**
-
      * Returns the selected client, or null if none.
-
      *
-
      * @return the selected client, or null if none
-
      */
     public Client getSelectedClient() {
         return clientList.getSelectedValue();
     }
 
     /**
-
      * Returns the selected visit, or null if none.
-
      *
-
      * @return the selected visit, or null if none
-
      */
     public Appointment getSelectedVisit() {
         return visitList.getSelectedValue();

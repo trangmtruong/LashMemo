@@ -17,10 +17,16 @@ package lashmemo;
  */
 public class Fill extends ExtensionService {
 
+    /** Longest a client can wait and still get a fill. After this, they need a full set. */
+    public static final int MAX_WEEKS = 3;
+
     /** Weeks since the client's last visit. */
     private int weeksSinceLastVisit;
 
-    /** Price for a fill at 2 weeks or less. */
+    /** Price for a fill at 1 week or less. */
+    private double oneWeekPrice;
+
+    /** Price for a fill at 2 weeks. */
     private double twoWeekPrice;
 
     /** Price for a fill at 3 weeks. */
@@ -31,26 +37,33 @@ public class Fill extends ExtensionService {
      *
      * @param color               lash color
      * @param lashMap             lash map used
-     * @param weeksSinceLastVisit weeks since last visit
-     * @param twoWeekPrice        price at 2 weeks or less
+     * @param weeksSinceLastVisit weeks since last visit (up to MAX_WEEKS)
+     * @param oneWeekPrice        price at 1 week or less
+     * @param twoWeekPrice        price at 2 weeks
      * @param threeWeekPrice      price at 3 weeks
+     * @throws IllegalArgumentException if weeks is negative, or past MAX_WEEKS
+     *                                  (the client needs a full set instead)
      */
     public Fill(String color, LashMap lashMap, int weeksSinceLastVisit,
-                double twoWeekPrice, double threeWeekPrice) {
+                double oneWeekPrice, double twoWeekPrice, double threeWeekPrice) {
         super("Fill", color, lashMap);
+        if (weeksSinceLastVisit < 0) {
+            throw new IllegalArgumentException("Weeks can't be negative.");
+        }
+        if (weeksSinceLastVisit > MAX_WEEKS) {
+            throw new IllegalArgumentException("It's been more than " + MAX_WEEKS
+                    + " weeks, so this client needs a full set instead of a fill.");
+        }
         this.weeksSinceLastVisit = weeksSinceLastVisit;
+        this.oneWeekPrice = oneWeekPrice;
         this.twoWeekPrice = twoWeekPrice;
         this.threeWeekPrice = threeWeekPrice;
     }
 
     /**
-
      * Returns weeks since last visit.
-
      *
-
      * @return weeks since last visit
-
      */
     public int getWeeksSinceLastVisit() {
         return weeksSinceLastVisit;
@@ -58,17 +71,18 @@ public class Fill extends ExtensionService {
 
     /**
      * Calculates the fill price based on weeks since the last visit:
-     * 2 weeks or less uses the 2-week price, 3 weeks or more uses the 3-week price.
+     * 1 week or less, 2 weeks, or 3 weeks.
      *
      * @return price in dollars
      */
     @Override
     public double calculatePrice() {
-        if (weeksSinceLastVisit <= 2) {
+        if (weeksSinceLastVisit <= 1) {
+            return oneWeekPrice;
+        } else if (weeksSinceLastVisit == 2) {
             return twoWeekPrice;
         } else {
-            // 3 weeks or more uses the 3-week price.
-            return threeWeekPrice;
+            return threeWeekPrice; // 3 weeks (the constructor blocks anything later)
         }
     }
 
@@ -85,11 +99,12 @@ public class Fill extends ExtensionService {
     /**
      * Converts this fill into save-file fields.
      *
-     * @return "FILL|color|weeks|2-week price|3-week price|lash map"
+     * @return "FILL|color|weeks|1-week price|2-week price|3-week price|lash map"
      */
     @Override
     public String toFileString() {
         return buildFileString("FILL", weeksSinceLastVisit
+                + SEPARATOR + oneWeekPrice
                 + SEPARATOR + twoWeekPrice
                 + SEPARATOR + threeWeekPrice);
     }

@@ -57,7 +57,7 @@ public class ClientFileManagerTest {
 
         Client client = new Client("Jessica Tran", "(619) 555-0142",
                 "Sensitive to glue fumes", "Fuller look by summer");
-        client.addVisit(new Appointment("10/28/2026", new Fill("Black", map, 2, 65, 80), 75, "Ask about Cancun"));
+        client.addVisit(new Appointment("10/28/2026", new Fill("Black", map, 2, 60, 100, 120), 75, "Ask about Cancun"));
         client.addVisit(new Appointment("10/14/2026", new FullSet("Black", map, 150), 120, "Leaving for Cancun"));
         client.addVisit(new Appointment("09/16/2026", new KoreanLashLift("Brown", 85, 35, map), 90, "First lift"));
         client.addVisit(new Appointment("08/01/2026", new KoreanLashLift("None", 85), 60, ""));
@@ -81,7 +81,7 @@ public class ClientFileManagerTest {
         Client client = loaded.findClient("Jessica Tran");
         assertEquals("Fuller look by summer", client.getLashGoals());
         assertEquals(4, client.getVisits().size());
-        assertEquals(65, client.getVisits().get(0).getPrice(), 0.001);
+        assertEquals(100, client.getVisits().get(0).getPrice(), 0.001);
         assertEquals(150, client.getVisits().get(1).getPrice(), 0.001);
         assertEquals(120, client.getVisits().get(2).getPrice(), 0.001);
         assertEquals(85, client.getVisits().get(3).getPrice(), 0.001);
@@ -154,5 +154,20 @@ public class ClientFileManagerTest {
             out.write("VISIT|10/28/2026|75|notes|FULLSET|Black|150.0|Cat eye|Wispy|15|11|0.07|-|-|-|-|-|-\n");
         }
         assertThrows(IOException.class, () -> manager.load(tempFile.getPath()));
+    }
+
+    /**
+     * A fill saved before the 1-week price was added still loads.
+     *
+     * @throws Exception if loading fails
+     */
+    @Test
+    public void oldFillFormatStillLoads() throws Exception {
+        try (FileWriter out = new FileWriter(tempFile)) {
+            out.write("CLIENT|Jessica Tran|555|notes|goals\n");
+            out.write("VISIT|10/28/2026|75|notes|FILL|Black|2|65.0|80.0|Cat eye|Wispy|11|15|0.07|-|-|-|-|-|-\n");
+        }
+        Client client = manager.load(tempFile.getPath()).findClient("Jessica Tran");
+        assertEquals(65, client.getVisits().get(0).getPrice(), 0.001);
     }
 }
