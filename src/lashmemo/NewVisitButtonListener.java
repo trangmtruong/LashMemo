@@ -49,6 +49,7 @@ public class NewVisitButtonListener extends LashMemoListener {
         Appointment visit = form.getAppointment();
         if (visit != null) {
             client.addVisit(visit);
+            frame.markUnsaved();
             frame.showClient(client);
             frame.selectVisit(visit);
         }

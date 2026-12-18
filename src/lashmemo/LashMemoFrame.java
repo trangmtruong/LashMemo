@@ -73,13 +73,18 @@ public class LashMemoFrame extends JFrame {
     /** Shows the selected visit's details. */
     private JTextArea visitDetailsArea;
 
+    /** True when clients or visits changed since the last save or open. */
+    private boolean unsavedChanges;
+
     /** Builds the main window with an empty client book. */
     public LashMemoFrame() {
         super("LashMemo");
         clientBook = new ClientBook();
         fileManager = new ClientFileManager();
 
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        // Don't close right away: CloseWindowListener asks first if there are unsaved changes
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new CloseWindowListener(this));
         setJMenuBar(buildMenuBar());
 
         JPanel content = new JPanel(new BorderLayout(10, 10));
@@ -227,6 +232,26 @@ public class LashMemoFrame extends JFrame {
         this.clientBook = clientBook;
         refreshClientList();
         showClient(null);
+        markSaved(); // just opened, so nothing is unsaved yet
+    }
+
+    /**
+     * Returns whether anything changed since the last save or open.
+     *
+     * @return true if there are unsaved changes
+     */
+    public boolean hasUnsavedChanges() {
+        return unsavedChanges;
+    }
+
+    /** Remembers that something changed and isn't saved yet. */
+    public void markUnsaved() {
+        unsavedChanges = true;
+    }
+
+    /** Remembers that everything is saved. */
+    public void markSaved() {
+        unsavedChanges = false;
     }
 
     /**
@@ -267,6 +292,7 @@ public class LashMemoFrame extends JFrame {
 
     /** Reloads the client list with every client in the client book. */
     public void refreshClientList() {
+        searchField.setText(""); // showing everyone, so clear the old search
         showClientList(clientBook.getClients());
     }
 

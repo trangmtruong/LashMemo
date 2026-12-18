@@ -40,6 +40,15 @@ public class OpenMenuListener extends LashMemoListener {
      */
     @Override
     public void actionPerformed(ActionEvent event) {
+        if (frame.hasUnsavedChanges()) {
+            int choice = JOptionPane.showConfirmDialog(frame,
+                    "Opening a file replaces the clients on screen, and your changes "
+                            + "aren't saved yet. Open anyway?",
+                    "Unsaved Changes", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (choice != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
         JFileChooser chooser = new JFileChooser();
         if (chooser.showOpenDialog(frame) != JFileChooser.APPROVE_OPTION) {
             return;

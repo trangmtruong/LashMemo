@@ -170,4 +170,37 @@ public class ClientFileManagerTest {
         Client client = manager.load(tempFile.getPath()).findClient("Jessica Tran");
         assertEquals(65, client.getVisits().get(0).getPrice(), 0.001);
     }
+
+    /**
+     * An old save file with a 4-week fill still opens (as a 3-week fill).
+     *
+     * @throws Exception if loading fails
+     */
+    @Test
+    public void oldFourWeekFillStillLoads() throws Exception {
+        try (FileWriter out = new FileWriter(tempFile)) {
+            out.write("CLIENT|Jessica Tran|555|notes|goals\n");
+            out.write("VISIT|10/28/2026|75|notes|FILL|Black|4|65.0|80.0|Cat eye|Wispy|11|15|0.07|-|-|-|-|-|-\n");
+        }
+        Client client = manager.load(tempFile.getPath()).findClient("Jessica Tran");
+        assertEquals(80, client.getVisits().get(0).getPrice(), 0.001);
+    }
+
+    /**
+     * Saving over an old file replaces it and leaves no temporary file behind.
+     *
+     * @throws Exception if saving or loading fails
+     */
+    @Test
+    public void saveReplacesOldFileCleanly() throws Exception {
+        manager.save(sampleBook(), tempFile.getPath());
+        ClientBook smallBook = new ClientBook();
+        smallBook.addClient(new Client("Kayla Nguyen", "555", "", ""));
+        manager.save(smallBook, tempFile.getPath());
+
+        ClientBook loaded = manager.load(tempFile.getPath());
+        assertEquals(1, loaded.getClients().size());
+        assertEquals("Kayla Nguyen", loaded.getClients().get(0).getName());
+        assertEquals(false, new File(tempFile.getPath() + ".tmp").exists());
+    }
 }

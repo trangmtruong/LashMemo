@@ -13,6 +13,10 @@ import java.io.BufferedWriter;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 
 /**
  * Saves the client book to a text file and loads it back.
@@ -30,14 +34,20 @@ public class ClientFileManager {
 
     /**
      * Saves every client and visit to a text file.
-     * The file is closed automatically by try-with-resources.
+     * Writes a temporary file first, then replaces the real one, so a failed
+     * save never erases the last good save. The file is closed automatically
+     * by try-with-resources.
      *
      * @param book the client book to save
      * @param path where to save the file
      * @throws IOException if the file can't be written
      */
     public void save(ClientBook book, String path) throws IOException {
-        try (BufferedWriter out = new BufferedWriter(new FileWriter(path))) {
+        // Write to a temporary file first, so if saving fails partway,
+        // the last good save isn't erased.
+        Path finalFile = Paths.get(path);
+        Path tempFile = Paths.get(path + ".tmp");
+        try (BufferedWriter out = new BufferedWriter(new FileWriter(tempFile.toFile()))) {
             for (Client client : book.getClients()) {
                 out.write(client.toFileString());
                 out.newLine();
@@ -47,6 +57,8 @@ public class ClientFileManager {
                 }
             }
         }
+        // Everything was written, so now replace the real file
+        Files.move(tempFile, finalFile, StandardCopyOption.REPLACE_EXISTING);
     }
 
     /**
@@ -133,9 +145,12 @@ public class ClientFileManager {
                     // Older save files had only 2-week and 3-week prices.
                     // Use the 2-week price for 1 week too, like the app used to.
                     double oldTwoWeek = Double.parseDouble(parts[start + 3]);
+                    // Old files could have fills past 3 weeks. Those were charged
+                    // the 3-week price, so load them as 3 weeks instead of failing.
+                    int oldWeeks = Math.min(Integer.parseInt(parts[start + 2]), Fill.MAX_WEEKS);
                     return new Fill(parts[start + 1],
                             readLashMap(parts, start + 5),
-                            Integer.parseInt(parts[start + 2]),
+                            oldWeeks,
                             oldTwoWeek, oldTwoWeek,
                             Double.parseDouble(parts[start + 4]));
                 }

@@ -48,6 +48,7 @@ public class DeleteClientButtonListener extends LashMemoListener {
                 "Delete Client", JOptionPane.YES_NO_OPTION);
         if (choice == JOptionPane.YES_OPTION) {
             frame.getClientBook().removeClient(client);
+            frame.markUnsaved();
             frame.refreshClientList();
             frame.showClient(null);
         }

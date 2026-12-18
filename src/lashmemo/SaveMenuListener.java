@@ -34,7 +34,8 @@ public class SaveMenuListener extends LashMemoListener {
     }
 
     /**
-     * Asks where to save, then saves. Shows a pop-up if saving fails.
+     * Asks where to save (and before replacing a file), then saves.
+     * Shows a pop-up if saving fails.
      *
      * @param event the click
      */
@@ -45,9 +46,19 @@ public class SaveMenuListener extends LashMemoListener {
         if (chooser.showSaveDialog(frame) != JFileChooser.APPROVE_OPTION) {
             return;
         }
-        String path = chooser.getSelectedFile().getPath();
+        File file = chooser.getSelectedFile();
+        if (file.exists()) {
+            int choice = JOptionPane.showConfirmDialog(frame,
+                    file.getName() + " already exists. Replace it?",
+                    "Replace File", JOptionPane.YES_NO_OPTION);
+            if (choice != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+        String path = file.getPath();
         try {
             frame.getFileManager().save(frame.getClientBook(), path);
+            frame.markSaved();
             JOptionPane.showMessageDialog(frame, "Saved to " + path,
                     "Saved", JOptionPane.INFORMATION_MESSAGE);
         } catch (IOException e) {

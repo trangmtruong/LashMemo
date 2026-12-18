@@ -79,6 +79,7 @@ public class AddClientButtonListener extends LashMemoListener {
         Client client = new Client(name, phoneField.getText().trim(),
                 notesField.getText().trim(), goalsField.getText().trim());
         frame.getClientBook().addClient(client);
+        frame.markUnsaved();
         frame.refreshClientList();
         frame.selectClient(client);
     }
